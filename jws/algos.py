@@ -1,6 +1,6 @@
 import re
 
-from exceptions import SignatureError, RouteMissingError, RouteEndpointError
+from .exceptions import SignatureError, RouteMissingError, RouteEndpointError
 
 class AlgorithmBase(object):
     """Base for algorithm support classes."""
@@ -76,7 +76,7 @@ class RSABase(HasherBase):
         """
         import Crypto.PublicKey.RSA as RSA
 
-        self.hashm.update(msg)
+        self.hashm.update(msg.encode('UTF-8'))
         ## assume we are dealing with a real key
         # private_key = RSA.importKey(key)
         return self.padder.new(key).sign(self.hashm)             # pycrypto 2.5
@@ -90,7 +90,7 @@ class RSABase(HasherBase):
         """
         import Crypto.PublicKey.RSA as RSA
 
-        self.hashm.update(msg)
+        self.hashm.update(msg.encode('UTF-8'))
         private_key = key
         if not isinstance(key, RSA._RSAobj):
             private_key = RSA.importKey(key)
@@ -175,13 +175,13 @@ def resolve(endpoint, match):
     except TypeError:
         try:
             crypt = { 'sign': endpoint.sign, 'verify': endpoint.verify }
-        except AttributeError, e:
+        except AttributeError as e:
             raise RouteEndpointError('route enpoint must have sign, verify as attributes or items of dict')
     # verify callability
     try:
         assert callable(crypt['sign'])
         assert callable(crypt['verify'])
-    except AssertionError, e:
+    except AssertionError as e:
         raise RouteEndpointError('sign, verify of endpoint must be callable')
     return crypt
 

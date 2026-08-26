@@ -1,11 +1,11 @@
 import json
 
-import utils
+from . import utils
 
 # local
-import algos
-import header
-from exceptions import *
+from . import algos
+from . import header
+from .exceptions import *
 
 ##############
 # public api #

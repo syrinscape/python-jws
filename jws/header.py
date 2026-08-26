@@ -1,5 +1,5 @@
-import algos
-from exceptions import AlgorithmNotImplemented, ParameterNotImplemented, ParameterNotUnderstood, RouteMissingError
+from . import algos
+from .exceptions import AlgorithmNotImplemented, ParameterNotImplemented, ParameterNotUnderstood, RouteMissingError
 class HeaderBase(object):
     def __init__(self, name, value, data):
         self.name = name
@@ -29,7 +29,7 @@ class Algorithm(HeaderBase):
     def clean(self, value):
         try:
             self.methods = algos.route(value)
-        except RouteMissingError, e:
+        except RouteMissingError as e:
             raise AlgorithmNotImplemented('"%s" not implemented.' % value)
     
     def sign(self):

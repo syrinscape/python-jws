@@ -11,7 +11,8 @@ class TestJWS_helpers(unittest.TestCase):
                  ('PS256', jws.algos.RSA_PSS),     ('PS384', jws.algos.RSA_PSS),     ('PS512', jws.algos.RSA_PSS),
                  ('HS256', jws.algos.HMAC),        ('HS384', jws.algos.HMAC),        ('HS512', jws.algos.HMAC)]
                 
-        map(lambda (name, fn): self.assertIn(fn, jws.algos.find(name)), names)
+        for name, fn in names:
+            self.assertIn(fn, jws.algos.find(name))
     
     def test_bad_algorithm_route(self):
         self.assertRaises(jws.algos.RouteMissingError, jws.algos.route, 'f7u12')
@@ -55,7 +56,7 @@ class TestJWS_helpers(unittest.TestCase):
             def sign(self, msg, key):
                 return 'u mad?' + key
             def verify(self, msg, sig, key):
-                if sig == 'u mad?' + key: return '<trollface>'
+                if sig == b'u mad?' + key.encode('UTF-8'): return '<trollface>'
                 raise jws.SignatureError('Y U NO GIVE GOOD SIGNATURE')
         jws.algos.CUSTOM = [ ('F7U12',  F7U12) ]
         header = {'alg': 'F7U12'}
