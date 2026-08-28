@@ -134,10 +134,25 @@ class TestJWS_hmac(unittest.TestCase):
         self.assertTrue(len(sig) > 0)
         self.assertTrue(jws.verify(header, self.payload, sig, 'secret'))
 
+    def test_byte_key_matches_text_key(self):
+        header = {'alg': 'HS512'}
+
+        self.assertEqual(
+            jws.sign(header, self.payload, b'secret'),
+            jws.sign(header, self.payload, 'secret'),
+        )
+
     def test_invalid_hmac(self):
         header = {'alg': 'HS512'}
         sig = jws.sign(header, self.payload, 'secret')
-        self.assertRaises(jws.SignatureError(header, self.payload, sig, 'failwhale'))
+        self.assertRaises(
+            jws.SignatureError,
+            jws.verify,
+            header,
+            self.payload,
+            sig,
+            'failwhale',
+        )
 
 class TestJWS_rsa(unittest.TestCase):
     private = rsa.generate(2048)

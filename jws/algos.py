@@ -31,8 +31,9 @@ class HMAC(HasherBase):
     """
     def sign(self, msg, key):
         import hmac
-        utfkey = unicode(key).encode('utf8')
-        return hmac.new(utfkey, msg, self.hasher).digest()
+        key_bytes = key.encode('UTF-8') if isinstance(key, str) else key
+        message_bytes = msg.encode('UTF-8')
+        return hmac.new(key_bytes, message_bytes, self.hasher).digest()
 
     def verify(self, msg, crypto, key):
         if not self.sign(msg, key) == crypto:
